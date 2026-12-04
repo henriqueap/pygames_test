@@ -462,29 +462,29 @@ while rodando:
                 # Sai do loop de meteoroides para evitar erros de iteração
                 break
     
-    # Desenhando o retângulo da nave para depuração
-    pygame.draw.circle(
-        tela,
-        (0, 255, 0),
-        (int(player_x), int(player_y)),
-        RAIO_NAVE, 1
-    )
+    # # Desenhando o retângulo da nave para depuração
+    # pygame.draw.circle(
+    #     tela,
+    #     (0, 255, 0),
+    #     (int(player_x), int(player_y)),
+    #     RAIO_NAVE, 1
+    # )
 
-    # Desenhando os círculos de colisão dos meteoroides para depuração
-    for meteoroide in meteoroides:
-        circulo = obter_circulo_meteoro(
-            meteoroide
-        )
-        pygame.draw.circle(
-            tela,
-            (255, 0, 0),
-            (
-                int(circulo["cx"]),
-                int(circulo["cy"])
-            ),
-            circulo["raio"],
-            1
-        )
+    # # Desenhando os círculos de colisão dos meteoroides para depuração
+    # for meteoroide in meteoroides:
+    #     circulo = obter_circulo_meteoro(
+    #         meteoroide
+    #     )
+    #     pygame.draw.circle(
+    #         tela,
+    #         (255, 0, 0),
+    #         (
+    #             int(circulo["cx"]),
+    #             int(circulo["cy"])
+    #         ),
+    #         circulo["raio"],
+    #         1
+    #     )
     
     # Colisão da nave com meteoroide
     for meteoroide in meteoroides:
