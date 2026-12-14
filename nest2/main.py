@@ -27,19 +27,19 @@ fonte_fim = pygame.font.SysFont(
 )
 
 fundo = pygame.image.load(
-    "images/ceu.png"
+    "./nest2/images/ceu.png"
 ).convert()
 
 ninho = pygame.image.load(
-    "images/ninho.png"
+    "./nest2/images/ninho.png"
 ).convert_alpha()
 
 sprite_sheet = pygame.image.load(
-    "images/passarinho.png"
+    "./nest2/images/passarinho.png"
 ).convert_alpha()
 
 imagem_nuvem = pygame.image.load(
-    "images/nuvem.png"
+    "./nest2/images/nuvem.png"
 ).convert_alpha()
 
 passaro = Personagem(
