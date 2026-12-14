@@ -2,7 +2,6 @@ import random
 import pygame
 
 from assets import Assets
-
 from entidades.nave import Nave
 from entidades.tiro import Tiro
 from entidades.meteoro import Meteoro
@@ -43,18 +42,19 @@ class Game:
         self.tiros = []
 
         self.meteoroides = []
-        
+
         self.fase = 1
+
         self.criar_fase()
 
         self.particulas = []
 
         self.pontos = 0
-        
+
         self.vidas = 3
-        
+
         self.recorde = 0
-        
+
         self.invulneravel = 0
 
     # --------------------------------------------------
@@ -185,8 +185,9 @@ class Game:
     def atualizar(self):
 
         self.nave.atualizar()
-        
+
         if self.invulneravel > 0:
+
             self.invulneravel -= 1
 
         for tiro in self.tiros[:]:
@@ -214,18 +215,20 @@ class Game:
                 )
 
         self.processar_colisoes()
-        
+
         self.recorde = max(
             self.recorde,
             self.pontos
         )
-        
+
         if len(self.meteoroides) == 0:
-            # Muda de fase
+
             self.fase += 1
-            # Cria uma nova fase
+
+            self.mostrar_proxima_fase()
+
             self.criar_fase()
-            # Invulnerabilidade no início da nova fase
+
             self.invulneravel = 120
 
     # --------------------------------------------------
@@ -240,9 +243,15 @@ class Game:
 
                 x, y = tiro.posicao
 
-                if meteoro.colidiu(x, y, tiro.raio):
+                if meteoro.colidiu(
+                    x,
+                    y,
+                    tiro.raio
+                ):
+
                     # Toca o som da explosão
                     Assets.ASTEROID_EXPLOSION.play()
+
                     # Desenha a explosão
                     self.criar_explosao_meteoro(
                         meteoro.x,
@@ -250,6 +259,7 @@ class Game:
                     )
 
                     if tiro in self.tiros:
+
                         self.tiros.remove(
                             tiro
                         )
@@ -269,6 +279,7 @@ class Game:
                     break
 
         if self.invulneravel <= 0:
+
             for meteoro in self.meteoroides:
 
                 x, y = self.nave.posicao
@@ -278,15 +289,20 @@ class Game:
                     y,
                     self.nave.raio
                 ):
+
                     # Perde uma vida
                     self.vidas -= 1
-                    
+
                     ## Testa a quantidade de vidas
+
                     # Game over
                     if self.vidas <= 0:
+
                         self.game_over()
+
                     # Respawn da nave
                     else:
+
                         self.respawn_nave()
 
                     break
@@ -347,13 +363,17 @@ class Game:
                     )
 
             for particula in self.particulas:
+
                 particula.desenhar(
                     self.tela
                 )
+
             pygame.display.flip()
+
             self.clock.tick(60)
 
         ## Mostrar tela final
+
         esperando = True
 
         while esperando:
@@ -373,6 +393,7 @@ class Game:
                     elif evento.key == pygame.K_RETURN:
 
                         self.reiniciar()
+
                         return
 
             self.tela.fill((0, 0, 0))
@@ -388,11 +409,11 @@ class Game:
                 True,
                 (255, 255, 255)
             )
-            
+
             texto_recorde = self.fonte.render(
-                f"Recorde Atual: {self.recorde}",
+                   f"Recorde Atual: {self.recorde}",
                 True,
-                (255, 255, 255)
+             (255, 255, 255)
             )
 
             texto_saida = self.fonte.render(
@@ -410,7 +431,7 @@ class Game:
                 texto_pontos,
                 (280, 250)
             )
-            
+
             self.tela.blit(
                 texto_recorde,
                 (290, 300)
@@ -430,30 +451,72 @@ class Game:
     def respawn_nave(self):
 
         while True:
+
             # Gera coordenadas aleatórias
+
             x = random.randint(100, 700)
             y = random.randint(100, 500)
+
             # Define seguro
+
             seguro = True
-            # Testa de a nave foi colocadaem um lugar perigoso
+
+            # Testa de a nave foi colocada em um lugar perigoso
+
             for meteoro in self.meteoroides:
+
                 if meteoro.colidiu(
                     x,
                     y,
                     120
                 ):
+
                     seguro = False
+
                     break
+
             # Se o lugar for seguro
+
             if seguro:
+
                 # Respawna a nave
+
                 self.nave = Nave()
+
                 # Define as coordenadas
+
                 self.nave.x = x
                 self.nave.y = y
+
                 # Ativa o contador de invulnerabilidade
+
                 self.invulneravel = 120
+
                 return
+
+    def mostrar_proxima_fase(self):
+
+        texto = self.fonte.render(
+            f"FASE {self.fase}",
+            True,
+            (255, 255, 0)
+        )
+
+        for _ in range(90):  # 1,5s a 60 FPS
+
+            self.desenhar_cena()
+
+            self.tela.blit(
+                texto,
+                (
+                    (self.LARGURA - texto.get_width()) // 2,
+                    (self.ALTURA - texto.get_height()) // 2
+                )
+            )
+
+            pygame.display.flip()
+
+            self.clock.tick(60)
 
     def criar_fase(self):
 
@@ -462,56 +525,88 @@ class Game:
             15
         )
 
-        self.meteoroides = [
-            Meteoro()
-            for _ in range(quantidade)
-        ]
+        self.meteoroides = []
 
-    # --------------------------------------------------
-    # Renderização
-    # --------------------------------------------------
+        for _ in range(quantidade):
 
-    def desenhar(self):
+            while True:
+
+                meteoro = Meteoro()
+
+                x, y = self.nave.posicao
+
+                if not meteoro.colidiu(
+                    x,
+                    y,
+                    180
+                ):
+
+                    self.meteoroides.append(
+                        meteoro
+                    )
+
+                    break
+    
+    def desenhar_cena(self):
         # Cria a tela preta
+        
         self.tela.fill(
             (0, 0, 0)
         )
+
         # Configurando o texto da pontuação
+
         texto = self.fonte.render(
             f"Pontos: {self.pontos}",
             True,
             (255, 255, 255)
         )
+
         # Desenhando o texto da pontuação na tela
+
         self.tela.blit(
             texto,
             (10, 10)
         )
+
         # Configurando o texto das vidas
+
         texto_vidas = self.fonte.render(
             f"Vidas: {self.vidas}",
             True,
             (255, 255, 255)
         )
+
         # Desenhando o texto das vidas na tela
+
         self.tela.blit(
             texto_vidas,
             (10, 40)
         )
+
         # Configurando o texto das fases
+
         texto_fase = self.fonte.render(
             f"Fase: {self.fase}",
             True,
             (255, 255, 255)
         )
+
         # Desenhando o texto das fases na tela
+
         self.tela.blit(
             texto_fase,
             (10, 70)
         )
-        
+
         # Aplica a invunerabilidade visualmente, a nave pisca
-        if (self.invulneravel == 0 or self.invulneravel % 10 < 5):
+
+        if (
+            self.invulneravel == 0
+            or
+            self.invulneravel % 10 < 5
+        ):
+
             self.nave.desenhar(
                 self.tela
             )
@@ -533,7 +628,13 @@ class Game:
             particula.desenhar(
                 self.tela
             )
+    
+    # --------------------------------------------------
+    # Renderização
+    # --------------------------------------------------
 
+    def desenhar(self):
+        self.desenhar_cena()
         pygame.display.flip()
 
     # --------------------------------------------------
