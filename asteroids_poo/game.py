@@ -223,13 +223,20 @@ class Game:
 
         if len(self.meteoroides) == 0:
 
+            # Avança a fase
             self.fase += 1
 
-            self.mostrar_proxima_fase()
+            # Limpa tiros remanescentes da fase anterior
+            self.tiros.clear()
 
+            # Cria os novos meteoros primeiro
             self.criar_fase()
 
+            # Protege o jogador no início da nova fase
             self.invulneravel = 120
+
+            # Exibe a mensagem com os novos meteoros já na tela
+            self.mostrar_proxima_fase()
 
     # --------------------------------------------------
     # Colisões
@@ -496,22 +503,36 @@ class Game:
 
     def mostrar_proxima_fase(self):
 
-        texto = self.fonte.render(
+        # Fonte maior para destaque
+        fonte_fase = pygame.font.SysFont(
+            None,
+            72
+        )
+
+        texto = fonte_fase.render(
             f"FASE {self.fase}",
             True,
             (255, 255, 0)
         )
 
-        for _ in range(90):  # 1,5s a 60 FPS
+        # Centraliza o texto
+        texto_rect = texto.get_rect(
+            center=(
+                self.LARGURA // 2,
+                self.ALTURA // 2
+            )
+        )
 
+        # Aproximadamente 0,75s
+        for _ in range(45):
+
+            # Desenha a cena completa ao fundo
             self.desenhar_cena()
 
+            # Sobrepõe a mensagem
             self.tela.blit(
                 texto,
-                (
-                    (self.LARGURA - texto.get_width()) // 2,
-                    (self.ALTURA - texto.get_height()) // 2
-                )
+                texto_rect
             )
 
             pygame.display.flip()
